@@ -1,0 +1,5 @@
+# Ignore system files
+__pycache__/
+*.pyc
+.DS_Store
+.env
