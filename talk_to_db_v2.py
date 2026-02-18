@@ -1,20 +1,16 @@
 from langchain_ollama import OllamaLLM
 from langchain_community.utilities import SQLDatabase
 
-# ==========================================
-# CONFIGURATION
-# ==========================================
 db_uri = "postgresql://postgres:admin@localhost:5432/warehouse_inventory"
 db = SQLDatabase.from_uri(db_uri)
 
 llm = OllamaLLM(model="llama3")
 
 def get_sql_from_ai(question):
-    # 1. Get the Schema (The Map)
+    # 1. Schema
     schema = db.get_table_info()
     
-    # 2. Construct the Prompt (The Instructions)
-    # We explicitly tell Llama 3 what to do, bypassing the complex Chain logic.
+    # 2. Prompt
     prompt = f"""
     You are an expert SQL Data Analyst. 
     Here is the database schema:
@@ -28,10 +24,8 @@ def get_sql_from_ai(question):
     3. Do not include explanations.
     """
     
-    # 3. Get the SQL (The Brain)
+    # 3. SQL
     response = llm.invoke(prompt)
-    
-    # Clean up the response (remove backticks or extra words)
     cleaned_sql = response.replace("```sql", "").replace("```", "").strip()
     return cleaned_sql
 
@@ -45,7 +39,6 @@ def ask_the_oracle(question):
         print(f"Generated SQL: {sql_query}")
         
         # Step B: Run SQL
-        # This is the moment of truth where Python hits the Database
         result = db.run(sql_query)
         print(f"Database Answer: {result}")
         
